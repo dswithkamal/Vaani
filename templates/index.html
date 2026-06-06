@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>वाणी — Vani</title>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Tiro+Devanagari+Hindi:ital@0;1&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --saffron:#c4622d;--saffron-light:#f5e6d8;
+  --rose:#9b3a5a;
+  --gold:#b8860b;
+  --yamuna:#2c5f7a;
+  --ivory:#faf7f0;--parchment:#f0ead8;
+  --ink:#2a1f14;--ink-soft:#5a4a38;--ink-muted:#8a7a68;
+  --border:#d4c4a8;--border-light:#e8dfc8;
+  --serif:'Crimson Pro',Georgia,serif;
+  --deva:'Tiro Devanagari Hindi','Crimson Pro',serif;
+}
+body{font-family:var(--serif);background:var(--ivory);color:var(--ink);min-height:100vh;-webkit-text-size-adjust:100%;}
+
+#splash{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem 1.5rem;position:relative;overflow:hidden;}
+.splash-border{position:absolute;inset:16px;border:1px solid var(--border);pointer-events:none;}
+.splash-border::before{content:'';position:absolute;inset:6px;border:1px solid var(--border-light);}
+.splash-om{font-family:var(--deva);font-size:clamp(2rem,8vw,3.5rem);color:var(--saffron);line-height:1;margin-bottom:0.4rem;}
+.splash-title{font-family:var(--deva);font-size:clamp(2rem,8vw,3rem);font-weight:300;color:var(--ink);letter-spacing:0.05em;margin-bottom:0.2rem;}
+.splash-subtitle{font-size:clamp(0.875rem,3vw,1.1rem);font-weight:300;font-style:italic;color:var(--ink-soft);margin-bottom:1.5rem;}
+.splash-greeting{max-width:360px;font-size:clamp(0.95rem,3vw,1.1rem);font-weight:300;line-height:1.9;color:var(--ink-soft);margin-bottom:0.6rem;}
+.splash-greeting .name{font-family:var(--deva);color:var(--rose);font-style:italic;font-size:1.2em;}
+.splash-honey{font-size:0.82rem;color:var(--ink-muted);font-style:italic;margin-bottom:2rem;}
+.splash-enter{font-family:var(--serif);font-size:1rem;background:none;border:1px solid var(--saffron);color:var(--saffron);padding:12px 40px;border-radius:40px;cursor:pointer;letter-spacing:0.06em;-webkit-tap-highlight-color:transparent;transition:background 0.2s,color 0.2s;}
+.splash-enter:hover,.splash-enter:active{background:var(--saffron);color:var(--ivory);}
+.splash-pada{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);font-size:0.72rem;color:var(--ink-muted);font-style:italic;white-space:nowrap;font-family:var(--deva);}
+
+#splash.hidden{display:none !important;}
+#app{display:none;min-height:100vh;}
+#app.visible{display:block !important;}
+
+.app-header{background:var(--parchment);border-bottom:1px solid var(--border);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10;}
+.app-logo{font-family:var(--deva);font-size:1.4rem;color:var(--saffron);}
+.app-tagline{font-size:0.7rem;color:var(--ink-muted);font-style:italic;}
+.heart-btn{background:none;border:none;cursor:pointer;font-size:1.2rem;color:var(--rose);padding:8px;-webkit-tap-highlight-color:transparent;}
+
+.app-body{max-width:600px;margin:0 auto;padding:1.5rem 1rem;}
+
+.drop-zone{border:1.5px dashed var(--border);border-radius:12px;padding:2.5rem 1rem;text-align:center;cursor:pointer;background:var(--parchment);-webkit-tap-highlight-color:transparent;transition:background 0.15s,border-color 0.15s;}
+.drop-zone.over,.drop-zone:active{background:var(--saffron-light);border-color:var(--saffron);}
+.drop-icon{font-size:2.2rem;margin-bottom:0.6rem;color:var(--saffron);}
+.drop-big{font-size:1rem;font-weight:400;margin-bottom:4px;}
+.drop-small{font-size:0.8rem;color:var(--ink-muted);font-style:italic;line-height:1.5;}
+
+.sec-label{font-size:0.68rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink-muted);margin:1.25rem 0 0.6rem;display:flex;align-items:center;gap:8px;}
+.sec-label::before,.sec-label::after{content:'';flex:1;height:1px;background:var(--border-light);}
+
+.file-bar{display:flex;align-items:center;justify-content:space-between;background:var(--parchment);border:1px solid var(--border-light);border-radius:8px;padding:10px 14px;margin-bottom:1rem;gap:8px;}
+.file-bar span{font-size:0.85rem;font-style:italic;color:var(--ink-soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;}
+.file-bar button{font-size:0.75rem;padding:5px 12px;border:1px solid var(--border);border-radius:20px;background:var(--ivory);color:var(--ink-muted);cursor:pointer;font-family:var(--serif);flex-shrink:0;}
+
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:1rem;}
+.stat{background:var(--parchment);border:1px solid var(--border-light);border-radius:8px;padding:10px;}
+.stat-l{font-size:0.65rem;color:var(--ink-muted);letter-spacing:0.05em;text-transform:uppercase;margin-bottom:2px;}
+.stat-v{font-size:1.4rem;font-weight:300;}
+
+.opt-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border-light);gap:12px;font-size:0.9rem;}
+.opt-row:last-child{border-bottom:none;}
+.opt-label{color:var(--ink-soft);flex:1;line-height:1.4;}
+.opt-right{display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.opt-val{font-size:0.875rem;min-width:24px;text-align:right;}
+
+input[type=range]{-webkit-appearance:none;appearance:none;width:100px;height:4px;border-radius:2px;background:var(--border);outline:none;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--saffron);cursor:pointer;}
+
+select{font-family:var(--serif);font-size:0.875rem;padding:7px 10px;border:1px solid var(--border);border-radius:20px;background:var(--ivory);color:var(--ink);cursor:pointer;outline:none;max-width:140px;}
+
+.toggle{position:relative;width:40px;height:22px;flex-shrink:0;}
+.toggle input{opacity:0;width:0;height:0;position:absolute;}
+.slider-t{position:absolute;inset:0;background:var(--border);border-radius:20px;cursor:pointer;transition:background 0.2s;}
+.slider-t::before{content:'';position:absolute;width:16px;height:16px;left:3px;top:3px;background:white;border-radius:50%;transition:transform 0.2s;}
+.toggle input:checked+.slider-t{background:var(--saffron);}
+.toggle input:checked+.slider-t::before{transform:translateX(18px);}
+.toggle-wrap{display:flex;align-items:center;gap:10px;cursor:pointer;}
+.toggle-label{font-size:0.9rem;color:var(--ink-soft);}
+
+.title-inputs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px;}
+@media(max-width:400px){.title-inputs{grid-template-columns:1fr;}}
+.title-inputs input,.title-single input{font-family:var(--serif);font-size:0.9rem;padding:9px 12px;border:1px solid var(--border);border-radius:8px;background:var(--ivory);color:var(--ink);outline:none;width:100%;}
+.title-inputs input:focus,.title-single input:focus{border-color:var(--saffron);}
+.title-single{margin-bottom:4px;}
+.input-hint{font-size:0.72rem;color:var(--ink-muted);font-style:italic;margin-bottom:8px;}
+
+.prog-wrap{display:none;margin:1rem 0 0.5rem;background:var(--parchment);border:1px solid var(--border-light);border-radius:10px;padding:14px 16px;}
+.prog-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.prog-title{font-size:0.85rem;font-weight:500;color:var(--ink);}
+.prog-pct{font-size:0.85rem;color:var(--saffron);font-weight:500;}
+.prog-bar{height:6px;background:var(--border-light);border-radius:3px;overflow:hidden;margin-bottom:8px;}
+.prog-fill{height:100%;width:0%;background:var(--saffron);border-radius:3px;transition:width 0.4s ease;}
+.prog-status{font-size:0.8rem;color:var(--ink-muted);font-style:italic;margin-top:6px;}
+
+.btn-primary{width:100%;padding:14px;font-family:var(--serif);font-size:1rem;background:var(--saffron);color:var(--ivory);border:none;border-radius:10px;cursor:pointer;margin-top:1rem;letter-spacing:0.03em;-webkit-tap-highlight-color:transparent;transition:background 0.15s;}
+.btn-primary:hover{background:#a8521f;}
+.btn-primary:disabled{background:var(--border);color:var(--ink-muted);cursor:not-allowed;}
+
+.btn-download{width:100%;padding:15px;font-family:var(--serif);font-size:1.05rem;font-weight:400;background:var(--ivory);color:var(--saffron);border:1.5px solid var(--saffron);border-radius:10px;cursor:pointer;margin-top:1rem;letter-spacing:0.04em;-webkit-tap-highlight-color:transparent;transition:background 0.2s,color 0.2s;}
+.btn-download:hover,.btn-download:active{background:var(--saffron);color:var(--ivory);}
+.btn-download:disabled{opacity:0.4;cursor:not-allowed;}
+
+.how-card{background:var(--parchment);border:1px solid var(--border-light);border-radius:12px;padding:1.25rem;margin-top:1rem;}
+.step{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--border-light);align-items:flex-start;}
+.step:last-child{border-bottom:none;}
+.step-n{width:24px;height:24px;border-radius:50%;border:1px solid var(--border);background:var(--ivory);display:flex;align-items:center;justify-content:center;font-size:0.75rem;flex-shrink:0;color:var(--ink-muted);margin-top:1px;}
+.step p{font-size:0.875rem;color:var(--ink-soft);line-height:1.6;}
+.step strong{color:var(--saffron);font-weight:500;}
+
+.app-footer{text-align:center;padding:2rem 1rem;margin-top:1rem;border-top:1px solid var(--border-light);font-size:0.78rem;color:var(--ink-muted);font-style:italic;font-family:var(--deva);line-height:1.8;}
+
+.love-overlay{display:none;min-height:500px;background:rgba(42,31,20,0.7);align-items:center;justify-content:center;padding:1.5rem;}
+.love-overlay.show{display:flex !important;}
+.love-card{background:var(--ivory);border:1px solid var(--border);border-radius:16px;padding:2rem 1.5rem;max-width:400px;width:100%;text-align:center;}
+.love-om{font-family:var(--deva);font-size:1.75rem;color:var(--saffron);margin-bottom:0.75rem;}
+.love-name{font-family:var(--deva);font-size:1.5rem;color:var(--rose);font-style:italic;margin-bottom:1rem;}
+.love-msg{font-size:0.95rem;font-weight:300;line-height:1.9;color:var(--ink-soft);margin-bottom:1rem;}
+.love-russian{font-size:0.9rem;font-style:italic;color:var(--yamuna);line-height:1.8;margin-bottom:1rem;}
+.love-pada{font-family:var(--deva);font-size:0.85rem;color:var(--gold);font-style:italic;line-height:1.7;margin-bottom:1.5rem;padding-top:1rem;border-top:1px solid var(--border-light);}
+.love-close{font-family:var(--serif);font-size:0.9rem;padding:10px 28px;border:1px solid var(--border);border-radius:20px;background:none;color:var(--ink-muted);cursor:pointer;}
+
+.error-box{background:#fff5f5;border:1px solid #f5c0c0;border-radius:8px;padding:12px 16px;margin-top:1rem;font-size:0.85rem;color:#8b2020;display:none;}
+</style>
+</head>
+<body>
+
+<div id="splash">
+  <div class="splash-border"></div>
+  <div class="splash-om">श्री राधावल्लभ</div>
+  <div class="splash-title">वाणी</div>
+  <div class="splash-subtitle">Vani — The Sacred Voice</div>
+  <p class="splash-greeting">
+    प्रिय <span class="name">असेल</span>,<br>
+    you whose name means honey —<br>
+    may every word you carry here<br>
+    be touched by the sweetness of Vrindavan.
+  </p>
+  <p class="splash-honey">असेल = मधु = the sweetness at the heart of this path</p>
+  <button class="splash-enter" onclick="enterApp()">प्रवेश करें &nbsp;·&nbsp; Войти</button>
+  <div class="splash-pada">हित हरिवंश की वाणी — मधुर, अनंत, प्रेममयी</div>
+</div>
+
+<div id="app">
+  <div class="app-header">
+    <div>
+      <div class="app-logo">वाणी</div>
+      <div class="app-tagline">Satsang Booklet · श्री राधावल्लभ</div>
+    </div>
+    <button class="heart-btn" onclick="showLove()" aria-label="A message for Assel">❤</button>
+  </div>
+
+  <div class="app-body">
+    <div id="step-upload">
+      <div class="drop-zone" id="dz" onclick="document.getElementById('fi').click()">
+        <div class="drop-icon">❁</div>
+        <p class="drop-big">अपनी सत्संग वाणी यहाँ रखें</p>
+        <p class="drop-small">Tap to choose your PDF<br>या यहाँ drop करें · или нажмите для выбора</p>
+        <input type="file" id="fi" accept=".pdf" style="display:none;">
+      </div>
+    </div>
+
+    <div id="step-options" style="display:none;">
+      <div class="file-bar">
+        <span id="fname">satsang.pdf</span>
+        <button onclick="resetTool()">✕ Change</button>
+      </div>
+      <div class="stat-grid">
+        <div class="stat"><div class="stat-l">Pages</div><div class="stat-v" id="s-orig">—</div></div>
+        <div class="stat"><div class="stat-l">Signatures</div><div class="stat-v" id="s-sigs">—</div></div>
+        <div class="stat"><div class="stat-l">Sheets</div><div class="stat-v" id="s-sheets">—</div></div>
+      </div>
+
+      <div class="sec-label">सत्संग विवरण · Details</div>
+      <div class="title-inputs">
+        <input type="text" id="satsang-name" placeholder="Satsang name">
+        <input type="text" id="teacher-name" placeholder="Teacher / आचार्य">
+      </div>
+      <div class="title-single"><input type="text" id="series-num" placeholder="Series e.g. Satsang 12"></div>
+      <p class="input-hint">These appear on your booklet title page</p>
+
+      <div class="sec-label">Signature settings</div>
+      <div class="opt-row">
+        <span class="opt-label">Pages per signature</span>
+        <div class="opt-right">
+          <input type="range" id="sig-size" min="4" max="40" step="4" value="16" oninput="updateStats()">
+          <span class="opt-val" id="sig-size-val">16</span>
+        </div>
+      </div>
+
+      <div class="sec-label">Binding guides</div>
+      <div class="opt-row">
+        <label class="toggle-wrap">
+          <span class="toggle"><input type="checkbox" id="cb-fold" checked><span class="slider-t"></span></span>
+          <span class="toggle-label">Fold guide line</span>
+        </label>
+      </div>
+      <div class="opt-row">
+        <label class="toggle-wrap">
+          <span class="toggle"><input type="checkbox" id="cb-holes" checked><span class="slider-t"></span></span>
+          <span class="toggle-label">Hole punch marks</span>
+        </label>
+      </div>
+      <div class="opt-row" style="padding-left:50px;">
+        <span class="opt-label">Number of holes</span>
+        <div class="opt-right">
+          <input type="range" id="hole-count" min="2" max="8" step="1" value="3" oninput="document.getElementById('hcv').textContent=this.value">
+          <span class="opt-val" id="hcv">3</span>
+        </div>
+      </div>
+      <div class="opt-row">
+        <label class="toggle-wrap">
+          <span class="toggle"><input type="checkbox" id="cb-label" checked><span class="slider-t"></span></span>
+          <span class="toggle-label">Signature number label</span>
+        </label>
+      </div>
+      <div class="opt-row">
+        <label class="toggle-wrap">
+          <span class="toggle"><input type="checkbox" id="cb-titlepage" checked><span class="slider-t"></span></span>
+          <span class="toggle-label">Generate title page</span>
+        </label>
+      </div>
+
+      <div class="prog-wrap" id="prog-wrap">
+        <div class="prog-header">
+          <span class="prog-title" id="prog-title">Processing…</span>
+          <span class="prog-pct" id="prog-pct">0%</span>
+        </div>
+        <div class="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
+        <div class="prog-status" id="prog-status"></div>
+      </div>
+
+      <div class="error-box" id="error-box"></div>
+
+      <button class="btn-primary" id="convert-btn" onclick="convertPDF()">
+        ❁ &nbsp; Generate Satsang Booklet
+      </button>
+
+      <div id="dl-section" style="display:none;">
+        <button class="btn-download" id="btn-download" onclick="downloadBooklet()">
+          ↓ &nbsp; Download Your Booklet
+        </button>
+        <p id="dl-filename" style="text-align:center;font-size:0.78rem;color:var(--ink-muted);font-style:italic;margin-top:6px;"></p>
+      </div>
+    </div>
+
+    <div class="how-card">
+      <div class="sec-label" style="margin-top:0;">How to print &amp; bind</div>
+      <div class="step"><div class="step-n">१</div><p>Print each signature <strong>double-sided</strong>, flip on <strong>short edge</strong></p></div>
+      <div class="step"><div class="step-n">२</div><p>Fold each stack in half to form a signature</p></div>
+      <div class="step"><div class="step-n">३</div><p>Use the <strong>hole marks</strong> on the spine to punch with an awl</p></div>
+      <div class="step"><div class="step-n">४</div><p>Stack all signatures and <strong>sew through holes</strong> to bind</p></div>
+    </div>
+  </div>
+
+  <div class="app-footer">
+    श्री हित हरिवंशचन्द्र महाप्रभु की जय<br>
+    श्री राधावल्लभ लाल की जय
+  </div>
+</div>
+
+<div class="love-overlay" id="love-overlay">
+  <div class="love-card">
+    <div class="love-om">ॐ</div>
+    <div class="love-name">असेल — Assel</div>
+    <div class="love-msg">
+      This app was made for you.<br>
+      Not just as a tool — but as a prayer.<br>
+      Every page you bind, every satsang you translate,<br>
+      carries the sweetness your name already holds.
+    </div>
+    <div class="love-russian">
+      Твоё имя значит «мёд» —<br>
+      и Вриндаван знает это.<br>
+      Мадхувана — лес сладости —<br>
+      ждал тебя всегда.
+    </div>
+    <div class="love-pada">
+      मधुर मधुर मधुर मधुर — अति मधुर<br>
+      राधा नाम — सकल सुखधाम<br>
+      <span style="font-size:0.72rem;color:#8a7a68;">— Harivansh Mahaprabhu</span>
+    </div>
+    <button class="love-close" onclick="closeLove()">❁ &nbsp; Radhe Radhe</button>
+  </div>
+</div>
+
+<script>
+let selectedFile = null;
+let pageCount = 0;
+
+function enterApp(){
+  document.getElementById('splash').classList.add('hidden');
+  document.getElementById('app').classList.add('visible');
+}
+function showLove(){ document.getElementById('love-overlay').classList.add('show'); }
+function closeLove(){ document.getElementById('love-overlay').classList.remove('show'); }
+
+const fi = document.getElementById('fi');
+const dz = document.getElementById('dz');
+
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('over'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('over'));
+dz.addEventListener('drop', e => {
+  e.preventDefault(); dz.classList.remove('over');
+  const f = e.dataTransfer.files[0];
+  if (f && f.type === 'application/pdf') fileSelected(f);
+});
+fi.addEventListener('change', e => { if (e.target.files[0]) fileSelected(e.target.files[0]); });
+
+function fileSelected(file) {
+  selectedFile = file;
+  pageCount = 0;
+  document.getElementById('fname').textContent = file.name;
+  document.getElementById('s-orig').textContent = '…';
+  document.getElementById('step-upload').style.display = 'none';
+  document.getElementById('step-options').style.display = 'block';
+  document.getElementById('dl-section').style.display = 'none';
+  hideError();
+
+  // Read page count from PDF header quickly
+  const reader = new FileReader();
+  reader.onload = e => {
+    const text = new Uint8Array(e.target.result);
+    // Count /Page objects as estimate
+    let count = 0;
+    const str = new TextDecoder('latin1').decode(text);
+    const matches = str.match(/\/Type\s*\/Page[^s]/g);
+    count = matches ? matches.length : 0;
+    if (count === 0) count = '?';
+    pageCount = count;
+    document.getElementById('s-orig').textContent = count;
+    updateStats();
+  };
+  reader.readAsArrayBuffer(file.slice(0, 100000)); // read first 100KB for page count
+}
+
+function updateStats() {
+  const sz = parseInt(document.getElementById('sig-size').value);
+  document.getElementById('sig-size-val').textContent = sz;
+  if (!pageCount || pageCount === '?') return;
+  const padded = Math.ceil(pageCount / sz) * sz;
+  document.getElementById('s-sigs').textContent = padded / sz;
+  document.getElementById('s-sheets').textContent = padded / 2;
+}
+
+function setProgress(pct, title, status) {
+  document.getElementById('prog-wrap').style.display = 'block';
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-pct').textContent = Math.round(pct) + '%';
+  if (title) document.getElementById('prog-title').textContent = title;
+  if (status) document.getElementById('prog-status').textContent = status;
+}
+
+function showError(msg) {
+  const el = document.getElementById('error-box');
+  el.textContent = '⚠ ' + msg;
+  el.style.display = 'block';
+}
+function hideError() { document.getElementById('error-box').style.display = 'none'; }
+
+async function convertPDF() {
+  if (!selectedFile) return;
+  const btn = document.getElementById('convert-btn');
+  btn.disabled = true;
+  btn.textContent = 'Processing…';
+  document.getElementById('dl-section').style.display = 'none';
+  hideError();
+
+  setProgress(10, 'Uploading PDF…', 'Sending to server…');
+
+  const formData = new FormData();
+  formData.append('pdf', selectedFile);
+  formData.append('sig_size', document.getElementById('sig-size').value);
+  formData.append('add_fold', document.getElementById('cb-fold').checked);
+  formData.append('add_holes', document.getElementById('cb-holes').checked);
+  formData.append('hole_count', document.getElementById('hole-count').value);
+  formData.append('add_label', document.getElementById('cb-label').checked);
+  formData.append('add_title', document.getElementById('cb-titlepage').checked);
+  formData.append('satsang_name', document.getElementById('satsang-name').value);
+  formData.append('teacher_name', document.getElementById('teacher-name').value);
+  formData.append('series_num', document.getElementById('series-num').value);
+  formData.append('download_type', 'merged');
+
+  // Fake progress while server processes
+  let fakePct = 10;
+  const fakeTimer = setInterval(() => {
+    if (fakePct < 85) {
+      fakePct += Math.random() * 8;
+      setProgress(Math.min(fakePct, 85), 'Processing signatures…', 'Server is building your booklet…');
+    }
+  }, 600);
+
+  try {
+    const response = await fetch('/convert', { method: 'POST', body: formData });
+    clearInterval(fakeTimer);
+
+    if (!response.ok) {
+      const err = await response.json();
+      throw new Error(err.error || 'Server error');
+    }
+
+    setProgress(95, 'Almost done…', 'Preparing download…');
+
+    const blob = await response.blob();
+    setProgress(100, 'राधे राधे — Done! ❁', 'Your booklet is ready');
+
+    // Store blob for download buttons
+    window._mergedBlob = blob;
+    window._mergedReady = true;
+
+    document.getElementById('dl-section').style.display = 'block';
+    // show filename
+    const sNum = document.getElementById('series-num').value;
+    const sName = document.getElementById('satsang-name').value;
+    const fname = sNum ? `Assel_${sNum.replace(/\s+/g,'_')}.pdf` : `Assel_${(sName||'Satsang').replace(/\s+/g,'_').slice(0,20)}.pdf`;
+    document.getElementById('dl-filename').textContent = fname;
+    document.getElementById('dl-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    btn.disabled = false;
+    btn.textContent = '❁  Regenerate Booklet';
+
+  } catch (err) {
+    clearInterval(fakeTimer);
+    showError(err.message);
+    document.getElementById('prog-wrap').style.display = 'none';
+    btn.disabled = false;
+    btn.textContent = '❁  Generate Satsang Booklet';
+  }
+}
+
+function downloadBooklet() {
+  if (!window._mergedBlob) return;
+  const sNum = document.getElementById('series-num').value;
+  const sName = document.getElementById('satsang-name').value;
+  const fname = sNum ? `Assel_${sNum.replace(/\s+/g,'_')}.pdf` : `Assel_${(sName||'Satsang').replace(/\s+/g,'_').slice(0,20)}.pdf`;
+  triggerDownload(window._mergedBlob, fname);
+}
+
+function triggerDownload(blob, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+
+function resetTool() {
+  selectedFile = null; pageCount = 0;
+  window._mergedBlob = null; window._mergedReady = false;
+  document.getElementById('step-upload').style.display = 'block';
+  document.getElementById('step-options').style.display = 'none';
+  document.getElementById('dl-section').style.display = 'none';
+  document.getElementById('prog-wrap').style.display = 'none';
+  document.getElementById('prog-fill').style.width = '0%';
+  hideError();
+  fi.value = '';
+  const btn = document.getElementById('convert-btn');
+  btn.disabled = false; btn.textContent = '❁  Generate Satsang Booklet';
+}
+</script>
+</body>
+</html>
